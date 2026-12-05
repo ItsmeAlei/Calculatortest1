@@ -1,13 +1,17 @@
-#!/bin/bash
-# Builds an UNSIGNED Calculator.ipa (Sideloadly signs it with your Apple ID).
-# Requires macOS + Xcode + XcodeGen (brew install xcodegen).
-set -e
-xcodegen generate
-xcodebuild -project Calculator.xcodeproj -scheme Calculator -configuration Release \
-  -sdk iphoneos -derivedDataPath build \
-  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" clean build
-rm -rf Payload Calculator.ipa
-mkdir Payload
-cp -R build/Build/Products/Release-iphoneos/Calculator.app Payload/
-zip -qry Calculator.ipa Payload
-echo "Done: Calculator.ipa"
+name: Build IPA
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make build.sh executable
+        run: chmod +x build.sh
+      - run: brew install xcodegen
+      - run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Calculator-ipa
+          path: Calculator.ipa
